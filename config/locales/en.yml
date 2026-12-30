@@ -100,10 +100,6 @@ en:
     singular: This page describes itself as '%{rating}' and may not be suitable to link to.
     redirect: This redirects to a page that describes it's content as '%{rating}'.
 
-  page_contains_a_threat:
-    singular: This page contains a threat and should not be linked to.
-    redirect: This redirects to a page with a threat.
-
   website_unavailable: Website unavailable
 
   website_host_offline:
