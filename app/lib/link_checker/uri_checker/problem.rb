@@ -61,7 +61,6 @@ module LinkChecker::UriChecker
       SuspiciousDomain
       SlowResponse
       PageWithRating
-      PageContainsThreat
       SecurityProblem
     ].freeze
   end

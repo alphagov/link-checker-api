@@ -95,12 +95,6 @@ module LinkChecker::UriChecker
     end
   end
 
-  class PageContainsThreat < LinkChecker::UriChecker::Warning
-    def initialize(options = {})
-      super(summary: :suspicious_content, message: :page_contains_a_threat, **options)
-    end
-  end
-
   class SecurityProblem < LinkChecker::UriChecker::Warning
     def initialize(options = {})
       super(summary: :security_problem, message: :page_has_security_problem, suggested_fix: :contact_site_administrator, **options)
