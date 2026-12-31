@@ -21,6 +21,48 @@ RSpec.describe LinkChecker::UriChecker::HttpChecker do
     end
   end
 
+  describe "third party tracking URLs" do
+    [
+      "https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.gov.uk&data=abc",
+      "https://protection.outlook.com/?url=x",
+      "https://t.co/abc123",
+      "https://l.facebook.com/l.php?u=https%3A%2F%2Fwww.gov.uk",
+      "https://lm.facebook.com/l.php?u=https%3A%2F%2Fwww.gov.uk",
+      "https://lnkd.in/abc123",
+      "https://T.CO/abc123",
+    ].each do |url|
+      it "reports #{url} as an error without requesting it" do
+        checker = described_class.new(URI(url))
+        expect(checker).not_to receive(:make_request)
+
+        report = checker.call
+
+        expect(report.problems).to match([LinkChecker::UriChecker::ThirdPartyTrackingUrl])
+        expect(report.problems.first.type).to eq(:error)
+        expect(report.errors).not_to be_empty
+        expect(report.warnings).to be_empty
+        expect(report.danger).to be_empty
+      end
+    end
+
+    %w[
+      https://nott.co/abc
+      https://outlook.com/
+      https://notprotection.outlook.com/
+      https://www.facebook.com/
+      https://www.gov.uk/t.co
+    ].each do |url|
+      it "does not report #{url}" do
+        checker = described_class.new(URI(url))
+        allow(checker).to receive(:make_request).with(:get).and_return(nil)
+
+        report = checker.call
+
+        expect(report.problems.grep(LinkChecker::UriChecker::ThirdPartyTrackingUrl)).to be_empty
+      end
+    end
+  end
+
   describe "#sanitised_location_header" do
     def response_with_location(location)
       faraday_env = Faraday::Env.from(
