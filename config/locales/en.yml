@@ -53,6 +53,12 @@ en:
     singular: This link is hosted on a domain which is on our list of suspicious domains
     redirect: This redirects to a website which is on our list of suspicious domains
 
+  third_party_tracking_url: Third-party tracking link
+  link_is_third_party_tracking_url:
+    singular: This is a tracking link from a third party (such as Outlook, Twitter or Facebook). It shares click data with them and may stop working.
+    redirect: This redirects to a tracking link from a third party (such as Outlook, Twitter or Facebook).
+  link_to_original_url: Replace this with the original URL that the tracking link points to.
+
   internal_domain: Internal domain
 
   website_on_internal_domain:

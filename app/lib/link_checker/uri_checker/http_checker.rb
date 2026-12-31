@@ -53,6 +53,12 @@ module LinkChecker::UriChecker
     end
   end
 
+  class ThirdPartyTrackingUrl < Error
+    def initialize(options = {})
+      super(summary: :third_party_tracking_url, message: :link_is_third_party_tracking_url, suggested_fix: :link_to_original_url, **options)
+    end
+  end
+
   class PageNotFound < Error
     def initialize(options = {})
       super(summary: :page_not_found, message: :page_was_not_found, suggested_fix: :find_content_now, **options)
@@ -120,6 +126,7 @@ module LinkChecker::UriChecker
       end
 
       check_suspicious_domains
+      check_third_party_tracking_url
       return report if report.problems.any?
 
       check_redirects
@@ -146,6 +153,13 @@ module LinkChecker::UriChecker
     ].freeze
     EXTERNAL_SUBDOMAINS = %w[assets].freeze
     SUSPICIOUS_DOMAINS = ::SuspiciousDomain.pluck(:domain)
+    THIRD_PARTY_TRACKING_HOSTS = %w[
+      protection.outlook.com
+      t.co
+      l.facebook.com
+      lm.facebook.com
+      lnkd.in
+    ].freeze
     REDIRECT_STATUS_CODES = [301, 302, 303, 307, 308].freeze
     REDIRECT_LIMIT = 8
     REDIRECT_LOOP_LIMIT = 5
@@ -176,6 +190,17 @@ module LinkChecker::UriChecker
       if SUSPICIOUS_DOMAINS.any? { |d| uri.host.ends_with? d }
         add_problem(SuspiciousDomain.new(from_redirect: from_redirect?))
       end
+    end
+
+    def check_third_party_tracking_url
+      if third_party_tracking_host?
+        add_problem(ThirdPartyTrackingUrl.new(from_redirect: from_redirect?))
+      end
+    end
+
+    def third_party_tracking_host?
+      host = uri.host.downcase
+      THIRD_PARTY_TRACKING_HOSTS.any? { |d| host == d || host.end_with?(".#{d}") }
     end
 
     def check_internal_domain
